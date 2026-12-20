@@ -1,0 +1,4 @@
+requests>=2.32
+upstox-python-sdk>=2.30
+websocket-client>=1.9
+protobuf>=5

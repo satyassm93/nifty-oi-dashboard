@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nifty OI Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+<!-- ============================================================ left rail: jump to any section -->
+<nav class="rail" id="rail" aria-label="Sections">
+  <a class="brand" href="#top"><span class="logo">N</span><span class="bt"><b>Nifty OI Dashboard</b><small>OI · levels · events</small></span></a>
+  <div class="grp">Today</div>
+  <a href="#glance"><span class="ic">◎</span><span class="lb">At a glance</span></a>
+  <div class="grp">Positioning</div>
+  <a href="#sec-oi"><span class="ic">01</span><span class="lb">Open interest</span></a>
+  <a href="#sec-writers"><span class="ic">02</span><span class="lb">Option writers</span></a>
+  <a href="#sec-walls"><span class="ic">03</span><span class="lb">Walls</span></a>
+  <div class="grp">Levels &amp; direction</div>
+  <a href="#sec-direction"><span class="ic">04</span><span class="lb">Direction</span></a>
+  <a href="#sec-chart"><span class="ic">05</span><span class="lb">S/R &amp; D/S zones</span></a>
+  <a href="#sec-flow"><span class="ic">06</span><span class="lb">Order flow</span></a>
+  <a href="#sec-mom"><span class="ic">08</span><span class="lb">Momentum</span></a>
+  <div class="grp">Market</div>
+  <a href="#sec-stocks"><span class="ic">07</span><span class="lb">Underlying stocks</span></a>
+  <a href="#sec-extra"><span class="ic">09</span><span class="lb">Pro extras</span></a>
+  <div class="grp">Plan</div>
+  <a href="#sec-next"><span class="ic">10</span><span class="lb">Next-day prep</span></a>
+  <a href="#sec-news"><span class="ic">11</span><span class="lb">News &amp; events</span></a>
+  <div class="grp">Monitor</div>
+  <a href="#earlyCard" class="side-link"><span class="ic ic-amber">!</span><span class="lb">Early warnings</span></a>
+  <a href="#schedCard" class="side-link"><span class="ic ic-blue">⏱</span><span class="lb">Scheduled events</span></a>
+  <a href="#alertCard" class="side-link"><span class="ic ic-red">●</span><span class="lb">Alerts today</span></a>
+</nav>
+
+<div class="shell">
+<header id="top">
+  <div class="tick" id="ticker"></div>
+  <div class="refresh">
+    <div class="r1"><span id="mktState"></span><span id="clock" class="num clock"></span>
+      <button id="btnRefresh" title="Fetch everything now (same as reloading the page)">↻ Refresh</button></div>
+    <div id="pills" class="pills"></div>
+  </div>
+</header>
+<div id="banner"></div>
+<div id="warnbar"></div>
+<div id="flashbar" title="Click to see the alert log"></div>
+<div id="toasts"></div>
+
+<!-- ============================================================ today at a glance -->
+<section class="glance" id="glance" aria-label="Today at a glance">
+  <div class="gt gt-dir" title="Direction &amp; Sentiment: 14 signals combined. Details in section 04.">
+    <div class="gl">Direction</div>
+    <div id="biasMiniTxt" class="gv">—</div>
+    <div class="meter sm"><div class="needle" id="biasMiniNeedle" style="left:50%"></div></div>
+    <div class="meter-l"><span>Bear</span><span>Neutral</span><span>Bull</span></div>
+  </div>
+  <div class="gt" id="glBox"><div class="gl">Writers' box</div><div class="gv faint">—</div></div>
+  <div class="gt" id="glLevels"><div class="gl">Nearest levels</div><div class="gv faint">—</div></div>
+  <div class="gt" id="glRange"><div class="gl">Expected range</div><div class="gv faint">—</div></div>
+  <div class="gt gt-flow" id="glFlow"><div class="gl">Flow now</div><div class="gv faint">—</div></div>
+</section>
+
+<div class="layout">
+<main>
+
+  <section class="card" id="sec-oi">
+    <h2><span class="no">01</span>Open Interest &amp; Option Chain <span class="tag" id="oiTag"></span></h2>
+    <div class="sub">Who is holding positions at each strike. Big OI = big money defending that level. Auto-refreshes every 5 minutes.</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li><b style="color:var(--pe)">Green = Put OI</b> (mostly put <i>sellers</i> who earn if Nifty stays <b>above</b> that strike → acts as <b>support</b>).</li>
+        <li><b style="color:var(--ce)">Red = Call OI</b> (mostly call <i>sellers</i> who earn if Nifty stays <b>below</b> that strike → acts as <b>resistance</b>).</li>
+        <li>Solid part = OI at the comparison time. <b>Striped top</b> = fresh OI added since then. <b>Empty dashed box</b> = OI that was removed (positions closed).</li>
+        <li>The dashed blue line is the live Nifty price. Hover any strike for exact numbers.</li>
+        <li><b>PCR</b> (Put-Call Ratio) = total Put OI ÷ total Call OI. Above 1 → more put sellers → traders expect support (bullish). Below 0.7 → call sellers dominate (bearish). Very high (&gt;1.4) can mean "too bullish", watch for reversal.</li>
+        <li><b>Max Pain</b> = the strike where option buyers lose the most. On expiry day price often drifts toward it.</li>
+      </ul>
+    </details>
+    <div class="ctrl">
+      <span class="cl">Compare with</span>
+      <div class="seg" id="segBase"><button data-v="last" class="on">Last refresh (5 min)</button><button data-v="open">Day start (9:15)</button></div>
+      <span class="cl">Show</span>
+      <div class="seg" id="segMode"><button data-v="total" class="on">Total OI</button><button data-v="chg">Change only</button></div>
+      <span id="oiCompareTxt" class="small muted"></span>
+    </div>
+    <div class="legend"><span><i style="background:var(--pe)"></i>Put OI (support)</span><span><i style="background:var(--ce)"></i>Call OI (resistance)</span>
+      <span><i style="background:repeating-linear-gradient(45deg,#ddd 0 2px,transparent 2px 5px)"></i>OI added</span>
+      <span><i style="border:1.5px dashed #aaa;background:transparent"></i>OI removed</span><span><i style="background:var(--blue);height:2px"></i>Live Nifty</span></div>
+    <div class="chart" id="oiChart"></div>
+    <div class="grid4 stats" id="oiStats"></div>
+  </section>
+
+  <section class="card" id="sec-writers">
+    <h2><span class="no">02</span>What the option writers are doing <span class="tag" id="wrTag"></span></h2>
+    <div class="sub">Writers (sellers) are usually the big, well-funded players. Their actions near the current price matter most (ATM ± 5 strikes).</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li><b>Call writing</b> (Call OI ↑ and premium ↓) → sellers think price will <b>not go above</b> → bearish/capping.</li>
+        <li><b>Put writing</b> (Put OI ↑ and premium ↓) → sellers think price will <b>not go below</b> → bullish/supporting.</li>
+        <li><b>Short covering</b> (OI ↓ and premium ↑) → sellers are running away → price can move sharply in that direction (call short-covering = up move, put short-covering = down move).</li>
+        <li><b>Unwinding</b> (OI ↓ and premium ↓) → positions being closed quietly, that wall is getting weaker.</li>
+      </ul>
+    </details>
+    <div class="grid2" id="writersBox"></div>
+    <div class="tblwrap mt"><table id="oiTable"></table></div>
+  </section>
+
+  <section class="card" id="sec-walls">
+    <h2><span class="no">03</span>Walls <span class="tag">where the biggest option sellers sit</span></h2>
+    <div class="sub">A "wall" is a strike with very heavy OI. Price struggles to cross it while writers keep defending it.</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li><b>Call wall</b> above price = ceiling. <b>Put wall</b> below price = floor. The gap between them is the writers' expected range.</li>
+        <li><b>OI today</b> = the wall's size through the day. Dashed line = size at the open, dot = now.</li>
+        <li><b>Weakening</b> = lost 6% or more (and 10L or more) in about 30 minutes. <b>Building</b> = gained that much. <b>Holding</b> = neither.</li>
+        <li><b>Crossed</b> = price has already moved past the strike. If sellers there start covering, it adds to the move.</li>
+        <li><b>Who is acting</b> compares OI with the option's price: OI down and price up = sellers buying back (covering). OI up and price down = sellers adding.</li>
+        <li><b>▲ ▼</b> = the way that row leans for Nifty.</li>
+      </ul>
+    </details>
+    <div class="grid2" id="wallsBox"></div>
+    <h3 class="mt">Wall changes <span class="small muted">one row per big strike, highest first</span></h3>
+    <p class="wallsum" id="wallSum"></p>
+    <div class="tblwrap"><table id="wallTbl"></table></div>
+    <p class="small muted note">Tested on 188 days: when sellers left a wall that price was approaching, it broke within 30 minutes 48% of the time, against 40% when they stayed. Wait for the 5-min close.</p>
+  </section>
+
+  <section class="card" id="sec-direction">
+    <h2><span class="no">04</span>Direction &amp; Sentiment <span class="tag">14 signals · the glance needle summarises this</span></h2>
+    <div class="sub">Why the needle points where it does: 14 independent signals, each explained.</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li>Each row is one independent clue. <span class="chip bull">Bullish</span> = supports a move up, <span class="chip bear">Bearish</span> = supports a move down, <span class="chip neu">Neutral</span> = no edge.</li>
+        <li>The needle adds them up. A single signal is never enough — what matters is when most rows agree.</li>
+        <li>When signals are mixed (needle near the middle), the market usually chops sideways — option writers win those days.</li>
+      </ul>
+    </details>
+    <div class="grid2">
+      <div class="box">
+        <div class="verdict" id="biasVerdict">—</div>
+        <div class="meter"><div class="needle" id="biasNeedle" style="left:50%"></div></div>
+        <div class="meter-l"><span>Strong bearish</span><span>Neutral</span><span>Strong bullish</span></div>
+        <p id="biasStory" class="story"></p>
+      </div>
+      <div class="box">
+        <h3>Expected range (where price is likely to stay)</h3>
+        <div id="rangeBox"></div>
+      </div>
+    </div>
+    <div class="tblwrap mt"><table id="scoreTbl"></table></div>
+  </section>
+
+  <section class="card" id="sec-chart">
+    <h2><span class="no">05</span>Support / Resistance &amp; Demand / Supply <span class="tag">mark these on your broker chart</span></h2>
+    <div class="sub">Zones combine OI walls + previous-day/week levels + pivot (CPR) + price-action demand/supply. More sources in one zone = stronger (★).</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li><b style="color:var(--ce)">Red bands (R1, R2…)</b> = resistance above price: sellers likely to show up. <b style="color:var(--pe)">Green bands (S1, S2…)</b> = support below price: buyers likely to show up.</li>
+        <li><b>Demand zone</b> = a small pause after which price shot <i>up</i> (big buyers waiting). <b>Supply zone</b> = a pause after which price fell sharply (big sellers waiting). "Fresh" zones that have not been retested are strongest.</li>
+        <li>When a resistance breaks with strength, it often becomes the next support (and vice-versa).</li>
+        <li>Thick blue line = live price. Right-side ladder lists every zone with its number range so you can copy it to your chart.</li>
+      </ul>
+    </details>
+    <div class="ctrl">
+      <span class="cl">Timeframe</span>
+      <div class="seg" id="segTf"><button data-v="15" class="on">15 min · 3 days</button><button data-v="5">5 min · today</button></div>
+      <span class="cl">Layers</span>
+      <label class="cb"><input type="checkbox" id="lyZones" checked> S/R zones</label>
+      <label class="cb"><input type="checkbox" id="lyDS" checked> Demand/Supply boxes</label>
+      <label class="cb"><input type="checkbox" id="lySwing"> 1H / 4H / 1D turning zones</label>
+      <label class="cb"><input type="checkbox" id="lyCPR"> CPR / VWAP</label>
+    </div>
+    <div class="chart" id="pxChart"></div>
+    <h3 class="mt">Turning zones: 1 hour · 4 hour · daily <span class="small muted">where price turned on two or more different days (last 30 sessions)</span></h3>
+    <div class="tblwrap"><table id="swingTbl"></table></div>
+    <p class="small muted note"><b>Held 5 of 6</b> = price reached the zone on 6 days and did not close through it on 5. Compare it with luck: in a 468-day test a <b>random</b> level of the same width held about <b>66%</b> of the time, and zones with a good record did no better than that. Use a zone as a place to watch for a reaction, not as proof that price will turn.</p>
+    <div class="mt">
+      <div><h3>Support &amp; Resistance ladder</h3><div class="tblwrap"><table id="ladderTbl"></table></div>
+        <h3 class="mt">Zone memory today <span class="small muted">flips and broken zones, tracked by the alert engine</span></h3><div id="memBox"></div></div>
+      <div class="mt"><h3>Demand &amp; Supply zones (15 min · 1 hour · 4 hour · daily)</h3><div class="tblwrap"><table id="dsTbl"></table></div>
+        <p class="small muted note">How to use: look for buying only when price <i>reacts</i> (rejection wick / green candle) inside a demand zone, and for selling when it is rejected inside a supply zone. A 15-min close beyond a zone cancels it.</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-flow">
+    <h2><span class="no">06</span>Order flow (Nifty futures) <span class="tag" id="flowTag"></span></h2>
+    <div class="sub">Who is in a hurry: buyers lifting the offer, or sellers hitting the bid. Use it to check the reaction at a level, not to find levels.</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li>Each column is one 5-min candle of <b>Nifty futures</b> (the index has no order book). Each row is a price band.</li>
+        <li><b style="color:var(--ce)">Left = sold at the bid</b>, <b style="color:var(--pe)">right = bought at the offer</b>. Stronger colour = more quantity.</li>
+        <li><b>Difference</b> under the candle = bought minus sold. <b>Running total</b> = all differences added up since the open.</li>
+        <li><b>Absorption:</b> heavy buying at a resistance but price does not rise = a big seller is taking it all. Same idea upside down at a support.</li>
+        <li><b>Estimate:</b> Upstox sends about one update a second, so trades in the same second are counted together. This is untested: it raises no alerts and does not move the direction needle.</li>
+      </ul>
+    </details>
+    <div id="flowMsg"></div>
+    <div id="flowBody" style="display:none">
+      <div class="grid4" id="flowStats"></div>
+      <div class="chart mt" id="flowChart"></div>
+      <h3 class="mt">At the levels <span class="small muted">trades done inside each level in the last 30 minutes</span></h3>
+      <div class="tblwrap"><table id="flowZones"></table></div>
+      <div class="chart box mt" id="cvdChart"></div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-stocks">
+    <h2><span class="no">07</span>Nifty underlying stocks <span class="tag">who is moving the index</span></h2>
+    <div class="sub">Nifty is a weighted average — HDFC Bank, Reliance and ICICI Bank alone are ~30% of it. Points = how many Nifty points each stock is adding or removing today.</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li>Green bars push Nifty up, red bars pull it down. Longer bar = bigger impact.</li>
+        <li>If IT stocks rise but banks fall, Nifty can stay flat — banks are heavier. Watch the <b>heavyweights</b> table for the real direction.</li>
+        <li><b>Breadth</b> (advances vs declines) shows if the move is broad (healthy) or only a few stocks (fragile).</li>
+      </ul>
+    </details>
+    <div class="grid2">
+      <div><h3>Top contributors (Nifty points)</h3><div id="contrib"></div></div>
+      <div>
+        <h3>Breadth</h3><div id="breadthBox"></div>
+        <h3 class="mt">Sector heatmap</h3><div class="heat" id="heat"></div>
+      </div>
+    </div>
+    <h3 class="mt">Heavyweights (top 12 by weight)</h3>
+    <div class="tblwrap"><table id="heavyTbl"></table></div>
+  </section>
+
+  <section class="card" id="sec-mom">
+    <h2><span class="no">08</span>Momentum &amp; Volume</h2>
+    <div class="sub">Is the current move strong or tired? Is real money (volume) behind it?</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li><b>RSI</b> (0-100): above 60 = buyers in control, below 40 = sellers in control, above 70 / below 30 = stretched, a pause is likely.</li>
+        <li><b>VWAP</b> = average price paid today by all traders (volume weighted). Price above VWAP = buyers winning the day; below = sellers winning.</li>
+        <li><b>EMA 20 / 50</b> = smoothed trend lines. Price above both and EMA20 above EMA50 = up-trend.</li>
+        <li><b>Opening range</b> = high/low of the first 15 minutes. A break above it often sets the day's direction.</li>
+      </ul>
+    </details>
+    <div class="grid4" id="momBox"></div>
+  </section>
+
+  <section class="card" id="sec-extra">
+    <h2><span class="no">09</span>Pro-trader extras <span class="tag">implied range · futures · OI trend · scenarios</span></h2>
+    <div class="sub">Things experienced Nifty traders check: option-implied range, futures positioning, and how OI evolved through the day.</div>
+    <details class="howto"><summary>Why these matter</summary>
+      <ul>
+        <li><b>Expected move (straddle)</b>: the price of ATM Call + ATM Put = how far the options market thinks Nifty can travel by expiry. Moves beyond it are "surprises".</li>
+        <li><b>Futures build-up</b>: big institutions position in futures. Price ↑ + OI ↑ = <b>long build-up</b> (fresh buying, bullish). Price ↓ + OI ↑ = <b>short build-up</b> (fresh selling, bearish). Price ↑ + OI ↓ = <b>short covering</b> (bullish but weak). Price ↓ + OI ↓ = <b>long unwinding</b> (bearish but weak).</li>
+        <li><b>Intraday OI trend</b>: a single snapshot can mislead; a rising PCR line through the day means put writers keep gaining confidence.</li>
+        <li><b>Scenario map</b>: decide in advance what you'll do at each level, so you don't react emotionally.</li>
+      </ul>
+    </details>
+    <div class="grid3" id="extraBox"></div>
+    <h3 class="mt">Intraday OI trend <span class="small muted" id="trendNote">each point = one 5-min snapshot saved by the server today</span></h3>
+    <div class="seg" id="segTrend" style="margin:0 0 8px"><button data-v="opt" class="on">Options OI (PCR)</button><button data-v="fut">Nifty futures OI</button></div>
+    <div id="trendConfirm"></div>
+    <div class="grid2"><div class="chart box" id="pcrChart"></div><div class="chart box" id="spotChart"></div></div>
+    <h3 class="mt">Scenario map (if → then) <span class="small muted">educational, not a trade recommendation</span></h3>
+    <div class="grid3" id="scenBox"></div>
+  </section>
+
+  <section class="card" id="sec-next">
+    <h2><span class="no">10</span>Next-day trade prep <span class="tag" id="nextTag"></span></h2>
+    <div class="sub">Levels for the next session, built from today's data. They become final after the 3:30 PM close.</div>
+    <details class="howto"><summary>How to read</summary>
+      <ul>
+        <li><b>CPR</b> (Central Pivot Range) is calculated from today's high, low and close. Opening above CPR = bullish bias, below = bearish bias.</li>
+        <li><b>Narrow CPR</b> often leads to a trending (big move) day; <b>wide CPR</b> often leads to a sideways day.</li>
+        <li><b>FII/DII</b>: foreign (FII) and domestic (DII) institutions' net buying in the cash market. Consistent FII selling is a headwind for Nifty.</li>
+      </ul>
+    </details>
+    <div class="grid3" id="nextBox"></div>
+    <h3 class="mt">Pre-market marking sheet <span class="small muted" id="sheetMode"></span></h3>
+    <div class="small muted note">What to draw on your broker chart before 9:15. Rectangles and lines stay valid all day. OI walls move every 5 min, so watch them here instead of drawing them.</div>
+    <div class="grid3" id="markSheet"></div>
+  </section>
+
+  <section class="card" id="sec-news">
+    <h2><span class="no">11</span>News &amp; Events <span class="tag" id="newsTag"></span></h2>
+    <div class="sub">Scheduled events (edit <code>events.json</code> to add your own) + latest headlines for India, RBI/economy, global/US and the stocks moving Nifty today.</div>
+    <div class="grid2">
+      <div><h3>Event calendar</h3><div class="tblwrap"><table id="evTbl"></table></div>
+        <h3 class="mt">Global markets</h3><div class="tblwrap"><table id="globTbl"></table></div></div>
+      <div id="newsCols"></div>
+    </div>
+  </section>
+</main>
+
+<aside class="side">
+  <section class="card" id="earlyCard"><h2>Early warnings <span class="tag" id="earlyAsof">—</span></h2>
+    <div id="earlyList" class="ewlist"><div class="small muted">Loading…</div></div></section>
+  <section class="card" id="schedCard"><h2>Scheduled events <span class="tag" id="schedTag">next 7 days</span></h2>
+    <div id="schedList" class="ewlist"><div class="small muted">Loading…</div></div></section>
+  <section class="card" id="alertCard"><h2>Alerts today <span class="tag" id="alertCount">0</span>
+      <button id="btnNotif" class="btnmini" title="Windows pop-ups for alerts">🔔 Enable</button></h2>
+    <div class="small muted" id="notifState" style="display:none"></div>
+    <div id="alertLog"><div class="small muted">No alerts yet. Alerts are checked every 30 s during market hours.</div></div></section>
+  <section class="card mini"><h2>US overnight</h2><div id="sideUS"></div></section>
+  <section class="card mini"><h2>GIFT Nifty</h2><div id="sideGift"></div></section>
+  <section class="card mini"><h2>Asia · Crude · Rupee</h2><div id="sideAsia"></div></section>
+  <section class="card mini"><h2>Top headlines</h2><div id="sideNews"></div></section>
+</aside>
+</div>
+<footer>Data: Upstox API (prices, option chain, candles), NSE (sector indices, FII/DII), Yahoo Finance (global), Google News / Economic Times RSS (headlines). Educational tool — not investment advice. Stock weights are approximate (edit nifty50_weights.json).</footer>
+</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

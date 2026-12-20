@@ -1,0 +1,112 @@
+{
+  "_note": "Scheduled market events. date = YYYY-MM-DD, time_ist optional, impact = high|medium|low (used by the news card). For the dashboard cards: at = exact IST time (YYYY-MM-DDTHH:MM), react = Indian session that reacts, short = row label, playbook = key in 'playbooks' (measured past impact), expected = [bullets], scenarios = [[if, then], ...], news_q = Google News query for the outcome headlines, outcome = [bullets] (filled in after the event). Upcoming high/medium events (next 7 days) show in 'Scheduled events'; once a high-impact event has happened it moves to 'Early warnings' until its reaction session closes. Keep bullets short.",
+  "events": [
+    {"date": "2026-12-04", "time_ist": "10:00", "title": "RBI MPC policy decision", "impact": "high", "region": "India",
+     "short": "RBI", "playbook": "RBI", "news_q": "RBI repo rate decision",
+     "note": "RBI hiked repo 50 bps to 6.00%; FY27 CPI forecast 5.3%. Tightening cycle: banks/NBFCs/realty sensitive.",
+     "outcome": ["Repo +50 bp to 6.00% (vote 5-1)", "FY27 CPI forecast 5.3%", "Stance: calibrated tightening"]},
+
+    {"date": "2026-12-09", "time_ist": "00:30 (10-Dec)", "title": "US FOMC rate decision + Warsh press conference", "impact": "high", "region": "US",
+     "note": "Fed decision lands at 12:30 AM IST on 10-Dec (2:00 PM ET 9-Dec), press conference 1:00 AM IST. Reaction shows up in GIFT Nifty and the Nifty opening on 10-Dec.",
+     "at": "2026-12-10T00:30", "react": "2026-12-10", "short": "FOMC", "playbook": "FOMC", "news_q": "Fed rate decision Warsh",
+     "expected": ["25 bp hike → 4.00–4.25% (92–95% priced in)", "Second hike of this cycle (after Sep-2026)", "Real focus: 2027 dot plot, one more hike or not", "Chair Kevin Warsh's press conference at 01:00 IST"],
+     "outcome": ["Hiked 25 bp → 4.00–4.25% (unanimous, 12-0)", "2027 dots: two more hikes (median ≈4.6%), hawkish", "Warsh: inflation 'not worse, but not getting better'", "Warsh: dot plot to change in 2027, may be the last", "US close: S&P flat (+0.01%), 10-yr −7 bp to ~4.96%", "GIFT Nifty mixed: flat to ~0.3% lower open"],
+     "scenarios": [
+       ["Hike, steady tone (likely)", "Priced in: flat to mildly up; VIX falls (Sep-26 hike: +0.2%)"],
+       ["Hike + hawkish dots", "Gap-down 0.5–1%; banks & IT weak (Dec-24: −1.0%, −2.5% in 2 days)"],
+       ["50 bp hike (~5% odds)", "Shock: −1.5 to −2% (Jun-22 surprise: −2.1%)"],
+       ["No hike (surprise)", "Gap-up 0.5–1% (Dec-23 dovish turn: +1.2%)"]
+     ]},
+
+    {"date": "2026-12-10", "time_ist": "19:00", "title": "US CPI inflation (Nov data)", "impact": "high", "region": "US",
+     "note": "Hot CPI = higher US yields = FII selling risk for India. Reaction visible in next morning's GIFT Nifty.",
+     "at": "2026-12-10T19:00", "react": "2026-12-11", "short": "US CPI", "playbook": "US_CPI", "news_q": "US CPI inflation November",
+     "expected": ["Headline ≈ 3.7% YoY; −0.1% to 0.0% MoM (petrol −11%)", "Core ≈ +0.2% MoM, 2.9% YoY", "Day after the Fed hike: hot print = more-hikes fear"],
+     "scenarios": [
+       ["Hot (core 0.3%+)", "Nifty down next day 9 of 12 times, avg −0.5%; VIX up"],
+       ["Cool (core 0.1% or less)", "Nifty up 9 of 11 times, avg +0.4%"],
+       ["In line (likely)", "Noise; Nifty follows global cues"]
+     ]},
+
+    {"date": "2026-12-14", "time_ist": "16:00", "title": "India CPI inflation (Nov data)", "impact": "medium", "region": "India", "short": "India CPI",
+     "note": "Out: 6.17% vs 6.09% in Oct (one report cites a 6.3% poll). Food 9.04%. Still above RBI's 6% limit, so a Feb hike stays possible. Reaction: 15-Dec.",
+     "expected": ["Oct CPI was 6.09%, above RBI's 6% ceiling", "Another print above 6% = more RBI hikes priced in", "Released after market close → reaction next session"]},
+    {"date": "2026-12-14", "time_ist": "12:00", "title": "India WPI inflation + trade balance (Nov)", "impact": "low", "region": "India", "note": "Out: WPI 11.92% (Oct 12.29%). Goods trade deficit a reported record $49.63 bn vs about $33.5 bn expected: rupee risk on 15-Dec."},
+    {"date": "2027-01-13", "time_ist": "19:00", "title": "US CPI inflation (Dec data)", "impact": "high", "region": "US", "note": "",
+     "short": "US CPI", "playbook": "US_CPI", "news_q": "US CPI inflation December"},
+    {"date": "2027-02-05", "time_ist": "10:00", "title": "RBI MPC policy decision", "impact": "high", "region": "India",
+     "note": "MPC meets 3-5 Feb 2027; decision on the 5th.", "short": "RBI", "playbook": "RBI", "news_q": "RBI repo rate decision"}
+  ],
+
+  "playbooks": {
+    "FOMC": {
+      "metric": "us_rates",
+      "past": [
+        "47 Fed decisions since Jan-2021",
+        "Next-day gap 0.55% avg vs 0.38% normal (1.5×)",
+        "Full-day move ≈ normal: 0.70% vs 0.66%",
+        "Nifty up 25 of 47 · moved >1% 12 times",
+        "India VIX fell next day 32 of 47 → premiums deflate",
+        "Surprises hurt: Jun-22 −2.1% · Dec-24 −1.0% · Jan-22 −1.0%",
+        "Expected hikes often rallied: Mar-22 +1.8% · Jul-22 +1.7%"
+      ],
+      "timing": [
+        "Lands after Indian close → reaction = 9:15 gap",
+        "No chance to exit overnight positions in between",
+        "OI walls can be gapped over at the open",
+        "GIFT Nifty overnight shows the likely gap"
+      ],
+      "reads": {
+        "hawk": {"label": "Hawkish", "impact": ["Past hawkish surprises: Nifty −1% to −2% next day", "Banks & IT hit most (FII selling, weak rupee)", "Day 2 often extends the fall (Dec-24: −2.5% in 2 days)", "Don't buy the first dip into put walls"]},
+        "dove": {"label": "Dovish", "impact": ["Past dovish surprises: Nifty +1% to +1.5% (Dec-23 +1.2%)", "Banks, realty, IT lead", "Call walls more likely to be tested"]},
+        "inline": {"label": "As expected", "impact": ["Priced in: small move, often mildly up", "VIX & option premiums deflate after the open", "Normal OI-wall trading after the first 15–30 min"]}
+      },
+      "source": "Market_Data/fomc_nifty_reaction_2021_2026.csv"
+    },
+    "US_CPI": {
+      "metric": "us_rates",
+      "past": [
+        "70 US CPI releases since Jan-2021",
+        "Average CPI day ≈ a normal day (0.66% move)",
+        "Hot (US 10-yr +7 bp): Nifty down 9 of 12, avg −0.5%, VIX up 11 of 12",
+        "Cool (US 10-yr −7 bp): Nifty up 9 of 11, avg +0.4%",
+        "Nifty's gap followed the S&P's CPI-day move 54 of 70 times",
+        "Extremes: Jun-22 hot −2.6% · Nov-22 cool +1.8%"
+      ],
+      "timing": [
+        "19:00 IST in winter (18:00 summer) → reaction = next 9:15 gap",
+        "Check S&P/Nasdaq futures & US 10-yr right after the release",
+        "Hot CPI hits banks & IT most"
+      ],
+      "reads": {
+        "hawk": {"label": "Hot", "impact": ["Nifty fell next day 9 of 12 times, avg −0.5%", "India VIX rose 11 of 12 → premiums up", "Bank Nifty swings most (~1.1%)"]},
+        "dove": {"label": "Cool", "impact": ["Nifty rose next day 9 of 11 times, avg +0.4%", "Gap-up likely; banks & IT lead"]},
+        "inline": {"label": "In line", "impact": ["Mostly noise: smaller than a normal day", "Trade the usual OI levels"]}
+      },
+      "source": "Market_Data/us_cpi_nifty_reaction_2021_2026.csv"
+    },
+    "RBI": {
+      "metric": "bank",
+      "past": [
+        "37 RBI decisions since Feb-2021",
+        "RBI day ≈ normal day: 0.71% vs 0.66%",
+        "Move after 10:00 avg 0.48%, mostly in 30–60 min",
+        "India VIX fell 25 of 37 once the decision was out",
+        "Hike days swing most (range 1.42%)",
+        "Surprises: May-22 off-cycle hike −2.3% · Jun-25 jumbo cut +1.0%",
+        "This cycle: Oct-26 +25 bp −0.8% · Dec-26 +50 bp +0.2%"
+      ],
+      "timing": [
+        "10:00 IST, during market hours → intraday move, no gap",
+        "Bank Nifty, NBFCs, realty, autos react first",
+        "Tone + inflation/GDP forecasts matter more than the rate"
+      ],
+      "reads": {
+        "hawk": {"label": "Market dislikes it", "impact": ["Bank Nifty leading down: rate-sensitives under pressure", "Past negative surprises: −1% to −2.3% on the day", "Put walls can give way; watch the writers"]},
+        "dove": {"label": "Market likes it", "impact": ["Bank Nifty leading up: rate-sensitives bid", "Past positive surprises: +1% to +1.6% on the day", "Call walls likely to be tested"]},
+        "inline": {"label": "Neutral", "impact": ["No surprise: back to normal OI-level trading", "Premiums deflate after the decision"]}
+      },
+      "source": "Market_Data/rbi_mpc_nifty_reaction_2021_2026.csv"
+    }
+  }
+}

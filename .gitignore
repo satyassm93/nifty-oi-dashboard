@@ -1,0 +1,21 @@
+# Secrets: never commit a token. The Upstox token lives outside this folder
+# (see README, Set up).
+.env
+.env.*
+*.env
+*token*
+*secret*
+
+# Daily data the server writes; each PC builds its own
+data/oi_snapshots_*.json
+data/alerts_*.json
+data/orderflow/
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+*.log
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
